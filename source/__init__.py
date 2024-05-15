@@ -2,20 +2,6 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-bl_info = {
-    "name": "Real Snow",
-    "description": "Generate snow mesh",
-    "author": "Marco Pavanello, Drew Perttula",
-    "version": (1, 3, 2),
-    "blender": (4, 1, 0),
-    "location": "View 3D > Properties Panel",
-    "doc_url": "{BLENDER_MANUAL_URL}/addons/object/real_snow.html",
-    "tracker_url": "https://gitlab.com/marcopavanello/real-snow/-/issues",
-    "support": "COMMUNITY",
-    "category": "Object",
-    }
-
-
 # Libraries
 import math
 import os
