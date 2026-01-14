@@ -126,7 +126,9 @@ def add_modifiers(snow):
     snow.modifiers.new("Subdiv", "SUBSURF")
     snow.modifiers["Subdiv"].render_levels = 1
     snow.modifiers["Subdiv"].quality = 1
-    snow.cycles.use_adaptive_subdivision = True
+    # Adaptive subdivision was removed from Cycles object settings in Blender 5.0
+    # It's now controlled via the Subdivision Surface modifier settings
+    # or via the material/shader settings if needed
 
 
 def add_particles(context, surface_area: float, height: float, coverage: float, snow_object: bpy.types.Object, ballobj: bpy.types.Object):
@@ -260,18 +262,18 @@ def add_material(obj: bpy.types.Object):
     # Change node parameters
     principled.distribution = "MULTI_GGX"
     principled.subsurface_method = "RANDOM_WALK_SKIN"
-    principled.inputs[0].default_value[0] = 0.904   # Base color
-    principled.inputs[0].default_value[1] = 0.904
-    principled.inputs[0].default_value[2] = 0.904
-    principled.inputs[7].default_value = 1          # Subsurface weight
-    principled.inputs[9].default_value = 1          # Subsurface scale
-    principled.inputs[8].default_value[0] = 0.36    # Subsurface radius
-    principled.inputs[8].default_value[1] = 0.46
-    principled.inputs[8].default_value[2] = 0.6
-    principled.inputs[12].default_value = 0.224     # Specular
-    principled.inputs[2].default_value = 0.1        # Roughness
-    principled.inputs[19].default_value = 0.1       # Coat roughness
-    principled.inputs[20].default_value = 1.2       # Coat IOR
+    principled.inputs['Base Color'].default_value[0] = 0.904
+    principled.inputs['Base Color'].default_value[1] = 0.904
+    principled.inputs['Base Color'].default_value[2] = 0.904
+    principled.inputs['Subsurface Weight'].default_value = 1
+    principled.inputs['Subsurface Scale'].default_value = 1
+    principled.inputs['Subsurface Radius'].default_value[0] = 0.36
+    principled.inputs['Subsurface Radius'].default_value[1] = 0.46
+    principled.inputs['Subsurface Radius'].default_value[2] = 0.6
+    principled.inputs['Specular IOR Level'].default_value = 0.224
+    principled.inputs['Roughness'].default_value = 0.1
+    principled.inputs['Coat Roughness'].default_value = 0.1
+    principled.inputs['Coat IOR'].default_value = 1.2
     vec_math.operation = "MULTIPLY"
     vec_math.inputs[1].default_value[0] = 0.5
     vec_math.inputs[1].default_value[1] = 0.5
@@ -306,7 +308,7 @@ def add_material(obj: bpy.types.Object):
     # Link nodes
     link = mat.node_tree.links
     link.new(principled.outputs[0], output.inputs[0])
-    link.new(vec_math.outputs[0], principled.inputs[8])
+    link.new(vec_math.outputs[0], principled.inputs['Subsurface Radius'])
     link.new(com_xyz.outputs[0], vec_math.inputs[0])
     link.new(dis.outputs[0], output.inputs[2])
     link.new(mul1.outputs[0], dis.inputs[0])
@@ -314,7 +316,7 @@ def add_material(obj: bpy.types.Object):
     link.new(add2.outputs[0], add1.inputs[0])
     link.new(mul2.outputs[0], add2.inputs[0])
     link.new(mul3.outputs[0], add2.inputs[1])
-    link.new(range1.outputs[0], principled.inputs[18])
+    link.new(range1.outputs[0], principled.inputs['Coat Weight'])
     link.new(range2.outputs[0], mul3.inputs[0])
     link.new(range3.outputs[0], add1.inputs[1])
     link.new(vor.outputs[4], range1.inputs[0])
